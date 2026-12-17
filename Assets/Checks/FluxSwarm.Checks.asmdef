@@ -1,0 +1,6 @@
+{
+  "name": "FluxSwarm.Checks",
+  "references": ["FluxSwarm.Simulation"],
+  "includePlatforms": ["Editor"],
+  "optionalUnityReferences": ["TestAssemblies"]
+}
