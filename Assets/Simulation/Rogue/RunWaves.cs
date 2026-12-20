@@ -5,13 +5,13 @@ namespace FluxSwarm
 {
     public sealed partial class RunCombat
     {
-        // 低速开局留出转向时间，连发内部仍保持原来的步距。
+        // 序盤は方向転換の時間を確保し、連射中の間隔は変えない。
         int WindupTicks => RunBattle.WarningTicks + (startsNeutral ? 60 : 0);
         int RecoveryInterval(int ticks) => startsNeutral ? ticks * 3 / 2 : ticks;
         int waveKillsAtStart, batchStart, batchSize;
         public int Batch { get; private set; }
         public int BatchTick => Tick - batchStart;
-        // 首领按时间增援，不限制总批数，击破首领即可结束。
+        // ボス戦は時間で増援を呼び、残りの敵にかかわらずボス撃破で終わる。
         public int BatchCount => BossWave ? 0 : !startsNeutral ? 1 : Stage < 4 ? 3 : 4;
 
         static readonly int[,] Rosters =
@@ -69,7 +69,7 @@ namespace FluxSwarm
 
         bool FinishOrReinforce()
         {
-            // 普通波只追加敌人，不复用编号。旧目标的灼烧、预警和本步命中仍然有效。
+            // 通常のウェーブでは敵の番号を再利用しない。炎上や予告が元の敵を参照し続けるため。
             int remaining = enemies.Count - (Kills - waveKillsAtStart);
             if (Batch == BatchCount) return remaining == 0;
             int threshold = Wave == 1 && Batch == 1 ? 3 : batchSize / 3;

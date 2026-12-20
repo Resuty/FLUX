@@ -16,11 +16,11 @@ namespace FluxSwarm
             }
         }
 
-        // 与 RunCard 枚举顺序一致。中文沿用模拟层原文。
+        // RunCard の定義順を保つ。中国語はシミュレーション側の文言を使う。
         static readonly (string JaName, string EnName, string JaEffect, string EnEffect)[] Cards =
             new (string, string, string, string)[RunCards.Count]
         {
-            // 反弹
+            // 反射
             ("完全弾性", "Perfect Rebound",
                 "反射時に壁に垂直な方向の速度を100%維持",
                 "Rebounds retain 100% of speed perpendicular to the wall."),
@@ -31,7 +31,7 @@ namespace FluxSwarm
                 "壁に当たると半径120以内の敵に5ダメージ",
                 "Wall impacts deal 5 damage within a radius of 120."),
 
-            // 钉墙
+            // 壁への固定
             ("力溜め", "Charge",
                 "壁刺し中に2秒間溜め、呼び戻し時の初速が最大50%上昇",
                 "Pinned blades charge for 2s, gaining up to 50% recall speed."),
@@ -42,7 +42,7 @@ namespace FluxSwarm
                 "同時に呼び戻した剣の割合に応じて初撃の威力が最大100%上昇",
                 "First hit gains up to 100% damage based on the fraction recalled."),
 
-            // 火
+            // 炎
             ("発火", "Ignite",
                 "貫通で燃焼を1段階付与。3秒間、0.5秒ごとに1ダメージ",
                 "Piercing adds a Burn stack for 3s, dealing 1 damage every 0.5s."),
@@ -56,7 +56,7 @@ namespace FluxSwarm
                 "燃焼が5段階に達すると爆発し、半径150以内に12ダメージ",
                 "At 5 Burn stacks, explode for 12 damage in a radius of 150."),
 
-            // 冰
+            // 氷
             ("霜", "Frost",
                 "移動と攻撃を遅らせ、霜7段階で凍結、8段階で粉砕",
                 "Slows and delays attacks. Freeze at 7 stacks, shatter at 8."),
@@ -70,7 +70,7 @@ namespace FluxSwarm
                 "凍結中の敵への貫通による物理ダメージ+75%",
                 "Piercing deals 75% more physical damage to frozen enemies."),
 
-            // 电
+            // 雷
             ("放電", "Discharge",
                 "貫通時、雷が距離185以内の敵へ最大2回連鎖",
                 "Piercing chains lightning to up to 2 foes (185 range per jump)."),
@@ -104,7 +104,7 @@ namespace FluxSwarm
                 "レベルごとに接線方向の抵抗を25%軽減",
                 "Reduces tangential drag by 25% per level."),
 
-            // 联动
+            // 組み合わせ
             ("熱衝撃", "Thermal Shock",
                 "粉砕時に残りの燃焼ダメージを即座に与える",
                 "Shattering instantly deals all remaining Burn damage."),

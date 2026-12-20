@@ -10,7 +10,7 @@ namespace FluxSwarm
     {
         static readonly RunInput Idle = new RunInput(Swarm.Center);
 
-        // 仅布置剑的物理初态，不改敌人生命、波次、卡池或伤害结果。
+        // 剣の初期状態だけを変え、敵の体力や強化候補、ダメージには手を加えない。
         sealed class Fixture
         {
             public readonly LabField Field = new LabField();

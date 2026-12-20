@@ -157,7 +157,7 @@ namespace FluxSwarm
                 ? new P(Mathf.Clamp(local.x,0,Swarm.Width),Mathf.Clamp(local.y,0,Swarm.Height))
                 : field.Aim;
 
-            // Queue very short presses even when a render frame is shorter than a simulation step.
+            // 描画間隔がシミュレーションの1ステップより短くても、短い押下を取りこぼさない。
             remainder+=Mathf.Clamp(seconds,0,.1f);
             int steps=Mathf.FloorToInt(remainder/LabField.Dt);
             if (steps==0 && inField && (tapL||tapR)) steps=1;

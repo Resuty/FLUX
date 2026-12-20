@@ -5,8 +5,8 @@ using NUnit.Framework;
 
 namespace FluxSwarm
 {
-    // 每半秒重选目标，鼠标在前 0.25 秒移到目标后方。松开 5 步，随后吸引或排斥。
-    // 仅读正式战局和合法奖励。输入和决策不写入任何敌人、物理场或随机状态。
+    // 0.5秒ごとに狙いを変え、最初の0.25秒で敵の奥まで動かす。5ステップ離してから吸引または反発する。
+    // 操作と選択肢だけで進め、敵や乱数の状態には書き込まない。
     static class RunRoute
     {
         static readonly RunCard[] Priority = {
@@ -111,7 +111,7 @@ namespace FluxSwarm
             Assert.IsFalse(game.Enemies[0].Alive);
             if (walls == WallRule.Rebound)
             {
-                // 第四波的首次扫荡由半盾敌人发动，落地后打开反击窗口。
+                // 第4ウェーブ最初の掃射後は、半面に盾を持つ敵に反撃できる。
                 int start = record.WaveStarts[2];
                 var casting = record.Play(start + 180);
                 Assert.AreEqual(RunPattern.Sweep, casting.Warning.Pattern);

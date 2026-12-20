@@ -5,7 +5,7 @@ using WallRule = FluxSwarm.LabField.WallRule;
 
 namespace FluxSwarm
 {
-    // 基础剑与传入的实验场共用对象。增殖或提速后使用同公式的可变容量积分器。
+    // 通常の戦闘では初期の剣を実験場と共有し、増殖分は戦闘側で追加する。
     internal sealed class RunMotion
     {
         readonly LabField lab;
@@ -40,7 +40,7 @@ namespace FluxSwarm
         public void Configure(RunDraft draft)
         {
             var settings = lab.Settings;
-            // 未选流派时仅消除法向速度，保留沿墙滑动，不储存撞墙速度。
+            // 壁の効果を選ぶまでは法線方向の速度だけを消し、壁に沿った動きを残す。
             if (draft.Walls.HasValue) lab.SelectWalls(draft.Walls.Value);
             settings[Control.Bounce] = !draft.Walls.HasValue ? 0 : draft.Has(RunCard.Elastic) ? 1f : .88f;
             int completed = draft.Picks.Count / 3;
@@ -102,6 +102,7 @@ namespace FluxSwarm
                 {
                     Vector2 rest = delta + offset;
                     Vector2 normal = rest.LengthSquared() > .0001f ? Vector2.Normalize(rest) : toward;
+                    // 半径方向を強く減衰させ、目標を回り込む動きを残す。
                     Vector2 vr = normal * Vector2.Dot(v, normal);
                     v = vr * radial + (v - vr) * tangent + rest * (settings[Control.Attraction] * blade.Response * Swarm.Dt);
                 }
@@ -138,6 +139,7 @@ namespace FluxSwarm
                 float ty = Crossing(p.Y, v.Y, Swarm.Height - LabField.Edge);
                 float hit = MathF.Min(tx, ty);
                 if (hit > remaining) break;
+                // 角に同時に当たったときは、X方向の壁から処理する。
                 Vector2 normal = tx <= ty ? new Vector2(v.X > 0 ? -1 : 1, 0) : new Vector2(0, v.Y > 0 ? -1 : 1);
                 blade.Position = p + v * hit;
                 remaining -= hit;

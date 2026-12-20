@@ -346,6 +346,7 @@ namespace FluxSwarm
                 new P(Mathf.Clamp(local.x, 0, 1200), Mathf.Clamp(local.y, 0, 600)) : battle.Aim;
             remainder += Mathf.Clamp(Time.unscaledDeltaTime, 0, .1f);
             int steps = Mathf.Max(0, Mathf.FloorToInt(remainder / Swarm.Dt));
+            // 短い入力を逃さないように1ステップ先に進め、次回の経過時間で調整する。
             if (steps == 0 && ((controlling && (tapLeft || tapRight)) ||
                 (!controlling && battle.Mode != Force.Free))) steps = 1;
             remainder -= steps * Swarm.Dt;

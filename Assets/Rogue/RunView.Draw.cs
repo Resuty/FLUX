@@ -227,7 +227,7 @@ namespace FluxSwarm
             if (warning.Pattern == RunPattern.Burst) Line(source, center, Fade(color, .25f));
         }
 
-        // 分瓣装甲位于飞剑与碰撞核心的下方，白色半盾标记实际的反射方向。
+        // 装甲は剣と当たり判定の中心より奥に描き、白い半円で反射する側を示す。
         void BossArmor(RunEnemy boss)
         {
             V p = Origin + Vec(boss.Position);

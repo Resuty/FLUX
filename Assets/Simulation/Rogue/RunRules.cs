@@ -10,6 +10,7 @@ namespace FluxSwarm
         public static int DamageFor(int affected, int total)
         {
             if (total <= 0 || affected <= 0) return 0;
+            // 境界での丸めを避けるため、割合を割り算せずに比較する。
             long percent = 100L * affected;
             if (percent <= 10L * total) return 0;
             if (percent < 25L * total) return 5;
@@ -205,10 +206,11 @@ namespace FluxSwarm
             if (outside <= 0 || lengthSquared <= 0 || approach <= 0) return false;
             float discriminant = approach * approach - lengthSquared * outside;
             if (discriminant <= 0) return false;
+            // 小さい解の桁落ちを抑えるため、分子を有理化する。
             float entry = outside / (approach + MathF.Sqrt(discriminant));
             if (entry > 1f) return false;
             fraction = entry;
-            // 正式战局在高速时趋近线性增长，避免提速与增伤相乘后伤害暴涨。
+            // 通常の戦闘では高速域でほぼ線形にし、速度強化で威力が急増するのを抑える。
             damage = campaign ? speed * speed / (600f * (600f + speed)) : speed * speed / (650f * 650f);
             return true;
         }
@@ -242,7 +244,7 @@ namespace FluxSwarm
             int next = 0;
             for (int i = 0; i <= steps; i++)
             {
-                // 选流派与选强化可能在同一个模拟步完成，必须先恢复对应卡池。
+                // 同じステップで壁と強化を選ぶ場合、先に壁を復元して候補をそろえる。
                 if (i > 0 && WallChoiceTick == i && !battle.ChooseWalls(Walls.Value))
                     throw new InvalidOperationException("回放流派选择不一致");
                 if (next < WaveStarts.Count && WaveStarts[next] == i)

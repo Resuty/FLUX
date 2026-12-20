@@ -111,7 +111,7 @@ namespace FluxSwarm
                 }
             }
 
-            // The ribbon follows the simulated path, including curves and wall contacts.
+            // 軌跡には曲がりや壁との接触も残す。
             int samples=Mathf.Min(field.Tick,History-1);
             for(int i=0;i<LabField.Count;i++)
             {

@@ -3,8 +3,8 @@ using System.Numerics;
 
 namespace FluxSwarm
 {
-    // Positions use the original field's pixel coordinates. One step is always 1/120 s.
-    // Individual blade response and rest offsets come from the five-stage game's distribution.
+    // 実験場の座標はピクセル単位で、1ステップは1/120秒。
+    // 剣ごとの応答と静止位置のばらつきは5ステージ版に合わせる。
     public sealed class LabField
     {
         public const int Count = 30;
@@ -82,7 +82,7 @@ namespace FluxSwarm
         {
             if (Walls == rule) return;
             Walls = rule;
-            // A live switch to rebound releases existing pins using their original collision.
+            // 反射に切り替えた時点で、固定中の剣も衝突時の速度を使って解放する。
             if (rule != WallRule.Rebound) return;
             foreach (var b in Blades)
             {
@@ -122,7 +122,7 @@ namespace FluxSwarm
                 {
                     b.Facing = toward;
                     if (!recall) { Pinned++; continue; }
-                    // A held sword remembers only part of its incoming speed. No teleport to the pointer.
+                    // 固定時の速さの一部を初速にして、壁からカーソルへ戻す。
                     b.Velocity = toward*(b.StoredVelocity.Length()*Settings[Control.Recall]);
                     b.StoredVelocity = Vector2.Zero;
                 }
@@ -130,8 +130,8 @@ namespace FluxSwarm
                 Vector2 v = b.Velocity;
                 if (mode == Force.Pull)
                 {
-                    // A moving well supplies angular momentum. Static attraction never adds spin.
-                    // Independent rest points keep a settled cluster readable.
+                    // 目標を動かすと旋回し、固定した目標への引力だけでは回転を加えない。
+                    // 静止時にも剣が重ならないよう、目標を少しずつずらす。
                     var offset = delta+b.Offset;
                     var normal = offset.LengthSquared() > .0001f ? Vector2.Normalize(offset) : toward;
                     var vr = normal*Vector2.Dot(v,normal);
@@ -148,7 +148,7 @@ namespace FluxSwarm
                 }
                 float speed = v.Length();
                 if (speed>Limit) v *= Limit/speed;
-                // Suppress droop at rest without erasing the first small steps of a weak pull.
+                // 弱い引力で動き始める瞬間を残し、静止時の微小なずれだけを抑える。
                 if (speed<.5f && (mode==Force.Free ||
                     (mode==Force.Pull && (delta+b.Offset).LengthSquared()<.01f))) v = Vector2.Zero;
                 b.Velocity = v;
@@ -163,8 +163,8 @@ namespace FluxSwarm
             }
         }
 
-        // Resolve the first crossing and travel the remainder of the step after reflection.
-        // No blade travels more than 20 px per step, so two hits cover even a corner.
+        // 先に接触する面で反射し、残り時間だけ進む。
+        // 1ステップの移動は最大20ピクセルなので、角でも2面までで足りる。
         void Drift(Sword b)
         {
             float remaining = Dt;

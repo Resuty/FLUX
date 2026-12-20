@@ -37,7 +37,7 @@ namespace FluxSwarm
         void DropPickup(RunEnemy target)
         {
             if (!startsNeutral || (target.Kind == RunKind.Boss && Wave == RunBattle.WaveCount)) return;
-            // 用击杀数控制数量，避免刷怪密集时连掉，也不消耗抽卡随机数。
+            // 連続ドロップを抑え、強化の抽選に影響しないよう、撃破数で出現を決める。
             if (Kills % 15 == 4 || target.Kind == RunKind.Boss)
                 pickups.Add(new RunPickup(target.Position, Tick));
         }

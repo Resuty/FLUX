@@ -55,7 +55,7 @@ namespace FluxSwarm
         {
             combat = new RunCombat(new LabField(), seed, true);
         }
-        // 保留显式指定墙面规则的旧对局与回放入口。正式新局只传种子。
+        // 壁を指定する旧ルールの対戦とリプレイ用。通常の新規プレイではシードだけを渡す。
         public RunBattle(LabField.WallRule walls, int seed = 0)
         {
             if (walls != LabField.WallRule.Pin && walls != LabField.WallRule.Rebound)
@@ -72,7 +72,7 @@ namespace FluxSwarm
         }
         public void SetPaused(bool value) => combat.SetPaused(value);
         public bool ChooseWalls(LabField.WallRule walls) => combat.ChooseWalls(walls);
-        // 保留原有确认接口，等价于明确选择第一张卡。
+        // 従来の確定操作では最初の候補を選ぶ。
         public bool NextWave() => Offers.Count == 3 && Choose(Offers[0]);
         public bool Choose(RunCard card)
         {
@@ -129,7 +129,7 @@ namespace FluxSwarm
         {
             get
             {
-                // 冰冻会推迟单个预警，施放顺序不再等于落地顺序。
+                // 氷で着弾が遅れると、予告順と着弾順が入れ替わる。
                 RunWarning first = null;
                 foreach (var warning in warnings)
                     if (first == null || warning.ImpactTick < first.ImpactTick ||
@@ -274,6 +274,7 @@ namespace FluxSwarm
                 {
                     RunEnemy enemy = enemies[j];
                     if (struck[j] || !enemy.Alive) continue;
+                    // 貫通後は、残り時間の始点に合わせて敵の位置も進める。
                     Vector2 origin = Vector2.Lerp(enemy.Previous, enemy.Position, elapsed);
                     if (!RunImpact.TryEnter(start - origin, end - enemy.Position, speed,
                         out float fraction, out float damage, startsNeutral)) continue;

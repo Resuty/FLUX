@@ -5,7 +5,7 @@ namespace FluxSwarm
 {
     public sealed partial class RunView
     {
-        // 逻辑每秒 120 步。只在单步结束时读取事件，保留落点，避免下一步清空或增援复用敌人编号。
+        // 次のステップでイベントが消え、敵の番号も再利用され得るため、毎ステップ直後に位置を保存する。
         struct Pulse
         {
             public V From, To;

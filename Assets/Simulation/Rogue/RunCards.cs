@@ -56,7 +56,7 @@ namespace FluxSwarm
         }
     }
 
-    // 每次选择返回独立构筑。抽卡只取决于种子、流派及已选顺序。
+    // 選択前の構成は変更しない。候補はシード、壁の効果、これまでの選択順から決める。
     public sealed class RunDraft
     {
         readonly int[] levels;
@@ -102,7 +102,7 @@ namespace FluxSwarm
                 Draw(result, 0, ref random);
                 Draw(result, 1, ref random);
                 Draw(result, 2, ref random);
-                // 每阶段第一次三选一保证有一次提速机会。保留原抽卡顺序与另外两张奖励。
+                // 抽選後に先頭だけを差し替え、残り2枚と乱数の進み方を保つ。
                 if (campaign && picks.Length % 3 == 0 && Legal(RunCard.Speed) && !result.Contains(RunCard.Speed))
                     result[0] = RunCard.Speed;
             }

@@ -9,7 +9,7 @@ namespace FluxSwarm
         static readonly byte[] Signature = { 137, 80, 78, 71, 13, 10, 26, 10 };
         static readonly uint[] CrcTable = BuildCrcTable();
 
-        // Unity RGB24 stores the bottom row first. PNG scanlines start at the top.
+        // Unity の RGB24 は下から、PNG は上から行を格納する。
         internal static byte[] EncodeRgb24(byte[] pixels, int width, int height)
         {
             if (pixels == null) throw new ArgumentNullException(nameof(pixels));
@@ -23,7 +23,7 @@ namespace FluxSwarm
             byte[] rows = new byte[checked(rowSize * height)];
             for (int y = 0; y < height; y++)
             {
-                // The first byte of each zero-initialized row selects filter None.
+                // 各行の先頭のゼロはフィルターなしを表す。
                 Buffer.BlockCopy(pixels, (height - 1 - y) * stride,
                     rows, y * rowSize + 1, stride);
             }
@@ -36,7 +36,7 @@ namespace FluxSwarm
             header[9] = 2;
 
             byte[] data = StoreZlib(rows);
-            // Signature, three chunk envelopes, IHDR payload and IDAT payload.
+            // 署名、3チャンク分の管理領域、IHDR と IDAT のデータ。
             byte[] result = new byte[checked(8 + 3 * 12 + header.Length + data.Length)];
             Buffer.BlockCopy(Signature, 0, result, 0, Signature.Length);
             int position = Signature.Length;
@@ -59,7 +59,7 @@ namespace FluxSwarm
             {
                 int length = Math.Min(BlockLimit, rows.Length - offset);
                 int complement = 0xffff - length;
-                // Stored DEFLATE blocks are byte-aligned and use little-endian lengths.
+                // 非圧縮ブロックはバイト境界にそろえ、長さをリトルエンディアンで書く。
                 result[position++] = (byte)(offset + length == rows.Length ? 1 : 0);
                 result[position++] = (byte)(length & 255);
                 result[position++] = (byte)(length >> 8);

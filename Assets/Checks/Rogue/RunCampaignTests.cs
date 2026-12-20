@@ -10,7 +10,7 @@ namespace FluxSwarm
     {
         static readonly RunInput Idle = new RunInput(Swarm.Center);
 
-        // 接触夹具仅布置物理初态。每次伤害均经过正式的 LabField 积分和相对路径扫掠。
+        // 初期配置だけを指定し、ダメージは実際の運動と相対移動の判定から求める。
         sealed class Fixture
         {
             public readonly LabField Field = new LabField();

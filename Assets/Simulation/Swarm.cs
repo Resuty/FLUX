@@ -61,7 +61,7 @@ namespace FluxSwarm
         }
     }
 
-    // 游戏坐标以左上角为原点，单位为逻辑像素。每次 Step 只推进 1/120 秒。
+    // 左上原点の論理ピクセル座標で、1回につき1/120秒進める。
     public sealed class Swarm
     {
         public const float Width = 1200, Height = 600, Dt = 1f / 120, MinImpact = 245;
@@ -169,7 +169,7 @@ namespace FluxSwarm
                 if (b.State == Condition.Active) Active++;
                 if (b.State == Condition.Down) Down++;
             }
-            // 击碎最后一个目标的当帧优先清场。
+            // 最後の敵を倒したフレームではクリアを優先する。
             if (!Targets.Exists(t => t.Health > 0))
             {
                 Strikes.Clear();
@@ -190,10 +190,10 @@ namespace FluxSwarm
             Vector2 v = b.Velocity;
             if (force == Force.Pull)
             {
-                // 有阻尼的弹簧。错开少量平衡位置，避免长按后所有剑重叠。
+                // 長押しで剣が重ならないよう、ばねの平衡点をずらす。
                 Vector2 offset = cursor + b.HomeOffset - b.Position;
                 v += (offset * (33 * b.Response) - v * 6.0f) * Dt;
-                // 收剑时有牵引速度上限，推开后的惯性可以超过它。
+                // 吸引中だけ速度を制限するため、反発後の慣性で上限を超えることがある。
                 if (v.LengthSquared() > 1120 * 1120 && v.LengthSquared() > b.Velocity.LengthSquared())
                     v = Vector2.Normalize(v) * MathF.Max(1120, b.Velocity.Length());
             }
@@ -223,7 +223,7 @@ namespace FluxSwarm
 
         void HitTargets(Blade b)
         {
-            // 每个目标只在一次穿越的入口判伤，剑停留在目标内部不会反复结算。
+            // 判定円に入った瞬間だけ攻撃し、内部にとどまっても連続で当てない。
             int inside = 0;
             for (int i = 0; i < Targets.Count; i++)
             {
@@ -235,7 +235,7 @@ namespace FluxSwarm
                 if ((b.Contacts & (1 << i)) != 0) { inside |= 1 << i; continue; }
                 if (sq < MinImpact * MinImpact) continue;
                 inside |= 1 << i;
-                // 首领面向场心的一侧有护盾。绕到外侧再收剑即可穿过薄弱面。
+                // ボスの盾は中央側を向く。外側に回り込んでから引くと弱点を狙える。
                 if (t.Boss && Vector2.Dot(b.Position - t.Position, Center - t.Position) > 0)
                 {
                     b.Velocity *= -.45f;
@@ -276,7 +276,7 @@ namespace FluxSwarm
                     t.Position += Vector2.Normalize(delta) * ((32 + 6 * Stage) * Dt);
                 if (!t.Boss && Stage == LastStage && Targets[0].Health > 0)
                 {
-                    // 给首领的半圆护盾留出可读的轮廓。
+                    // 半円の盾を見分けられるよう、ボスの輪郭を残す。
                     var away = t.Position - Targets[0].Position;
                     if (away.LengthSquared() < 100 * 100)
                         t.Position = Targets[0].Position + (away.LengthSquared() > 1 ? Vector2.Normalize(away) : Vector2.UnitX) * 100;
@@ -288,7 +288,7 @@ namespace FluxSwarm
                 t.Shots++;
                 if (t.Boss)
                 {
-                    // 首领交替封锁剑群所处的横向或纵向区域。
+                    // 剣が集まる位置を基準に、縦と横の帯を交互に攻撃する。
                     Vector2 axis = t.Shots % 2 == 0 ? Vector2.UnitX : Vector2.UnitY;
                     for (int j = -3; j <= 3; j++)
                     {
